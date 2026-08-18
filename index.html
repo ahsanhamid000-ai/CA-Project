@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | CA Commercial Support Assistant{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero">
+    <div>
+        <span class="eyebrow">Secure Client Workspace</span>
+        <h1>Dashboard</h1>
+        <p>Welcome, <strong>{{ g.user['full_name'] }}</strong>. Upload a commercial document to extract key information, generate a structured report, and ask grounded questions.</p>
+    </div>
+    <div class="dashboard-account">
+        <span>Signed in as</span>
+        <strong>{{ g.user['email'] }}</strong>
+        <small class="dashboard-role">Role: {{ g.user['role_display_name'] or 'Client' }}</small>
+    </div>
+</section>
+
+<section class="card upload-card">
+    <div class="section-heading-row">
+        <div>
+            <span class="eyebrow">Document Analysis</span>
+            <h2>Upload a Commercial Document</h2>
+        </div>
+        <span class="file-types">PDF · DOCX · TXT</span>
+    </div>
+
+    <form id="uploadForm" action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+        <div class="upload-box">
+            <input type="file" id="document" name="document" accept=".pdf,.docx,.txt" required>
+            <label for="document" class="upload-label">
+                <div class="upload-icon">📄</div>
+                <h3>Select a document</h3>
+                <p>or drag and drop it here</p>
+            </label>
+        </div>
+        <button type="submit" class="upload-btn" id="uploadBtn">Upload and Process</button>
+    </form>
+
+    <div id="loading" class="processing-state" hidden>
+        <h3>Processing document...</h3>
+        <p>Please wait while the document is securely analysed.</p>
+    </div>
+</section>
+
+
+<section class="card persistence-card">
+    <div class="section-heading-row">
+        <div>
+            <span class="eyebrow">Database Persistence + RBAC</span>
+            <h2>Secure persistent workspace</h2>
+            <p class="persistence-copy">Registered users, secure password hashes, roles, login records, database sessions, uploaded file BLOBs, extracted text, structured information, summaries, reports, chat history and system audit logs are persisted in SQLite. Access is enforced by your assigned role.</p>
+        </div>
+        <span class="role-chip role-{{ (g.user['role_name'] or 'client')|lower }}">{{ g.user['role_display_name'] or 'Client' }}</span>
+    </div>
+</section>
+
+{% if documents %}
+<section class="card recent-documents">
+    <div class="section-heading-row">
+        <div>
+            <span class="eyebrow">Your Workspace</span>
+            <h2>Recent Documents</h2>
+        </div>
+    </div>
+    <div class="document-list">
+        {% for doc in documents %}
+            <a class="document-row" href="{{ url_for('result', document_id=doc['id']) }}">
+                <span class="document-row-icon">↗</span>
+                <span class="document-row-copy">
+                    <strong>{{ doc['file_name'] }}</strong>
+                    <small>
+                        {{ doc['created_at'] }}
+                        {% if has_permission('document.view_all') and doc['owner_email'] %}
+                            · Owner: {{ doc['owner_name'] }} ({{ doc['owner_email'] }})
+                        {% endif %}
+                    </small>
+                </span>
+                <span class="document-row-action">Open</span>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<script>
+const uploadForm = document.getElementById("uploadForm");
+if (uploadForm) {
+    uploadForm.addEventListener("submit", function () {
+        const btn = document.getElementById("uploadBtn");
+        const loading = document.getElementById("loading");
+        btn.disabled = true;
+        btn.textContent = "Processing...";
+        loading.hidden = false;
+    });
+}
+</script>
+{% endblock %}

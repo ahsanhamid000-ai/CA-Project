@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#142a52">
+    <title>{% block title %}CA Commercial Support Assistant{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav class="navbar">
+    <div class="container nav-container">
+        <a href="{{ url_for('index') }}" class="brand" aria-label="CA Commercial Support Assistant home">
+            <span class="brand-mark">CA</span>
+            <span class="brand-copy">
+                <span class="brand-subtitle brand-subtitle-main">Commercial Support Assistant</span>
+            </span>
+        </a>
+
+        <div class="nav-right">
+            {% if g.user %}
+                <span class="nav-user" title="{{ g.user['email'] }}">
+                    {{ g.user['full_name'] }}
+                    <span class="nav-role-badge">{{ g.user['role_display_name'] or 'Client' }}</span>
+                </span>
+                <button type="button" class="nav-btn nav-btn-ghost" onclick="history.back();">← Back</button>
+                <a href="{{ url_for('index') }}" class="nav-btn">Dashboard</a>
+                {% if has_permission('chat.use') %}<a href="{{ url_for('chatbot') }}" class="nav-btn nav-btn-chatbot">Chatbot</a>{% endif %}
+                {% if has_permission('user.manage_roles') %}<a href="{{ url_for('admin_users') }}" class="nav-btn nav-btn-admin">RBAC Admin</a>{% endif %}
+                <form action="{{ url_for('logout') }}" method="post" class="nav-logout-form">
+                    <button type="submit" class="nav-btn nav-btn-ghost">Logout</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="nav-btn nav-btn-ghost">Login</a>
+                <a href="{{ url_for('register') }}" class="nav-btn nav-register-btn">Register</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<main class="container app-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+(function () {
+    const title = document.getElementById('animatedBrandTitle');
+    if (!title) return;
+
+    // Professional reveal: preserve accessibility/content while animating each character once.
+    const text = title.textContent.trim();
+    title.setAttribute('aria-label', text);
+    title.textContent = '';
+    [...text].forEach((char, index) => {
+        const span = document.createElement('span');
+        span.className = 'brand-char';
+        span.textContent = char === ' ' ? '\u00A0' : char;
+        span.style.setProperty('--char-index', index);
+        title.appendChild(span);
+    });
+    requestAnimationFrame(() => title.classList.add('is-ready'));
+
+    // Give cards a subtle entrance without changing their layout or functionality.
+    const cards = document.querySelectorAll('.card, .report-card, .result-card');
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('ui-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.08 });
+        cards.forEach((card) => {
+            card.classList.add('ui-reveal');
+            observer.observe(card);
+        });
+    }
+})();
+</script>
+</body>
+</html>

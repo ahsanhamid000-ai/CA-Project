@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Resend Verification | CA Commercial Support Assistant{% endblock %}
+{% block content %}
+<div class="auth-page">
+    <section class="auth-panel auth-panel-compact">
+        <div class="auth-brand-block">
+            <span class="auth-kicker">Email Verification</span>
+            <h1>Activate your client account</h1>
+            <p>We will send a fresh verification link to your registered email address using Gmail.</p>
+            <div class="auth-trust-list">
+                <span>✓ Secure one-time verification link</span>
+                <span>✓ 24-hour expiry</span>
+                <span>✓ Gmail delivery</span>
+            </div>
+        </div>
+        <div class="auth-form-card">
+            <div class="auth-form-heading"><span>Verification</span><h2>Resend verification</h2><p>Enter the email address used during registration.</p></div>
+            {% if not gmail_configured and local_setup_available %}
+<div class="service-setup-banner">
+    <div><strong>Gmail connection required</strong><span>Configure the sender account before email delivery can work.</span></div>
+    <a href="{{ url_for('setup_email', next='/resend-verification') }}">Configure Gmail</a>
+</div>
+{% endif %}
+<form method="post" class="auth-form">
+                <label for="email">Email address</label>
+                <input id="email" name="email" type="email" autocomplete="email" required placeholder="name@company.com" value="{{ email or request.form.get('email', '') }}">
+                <button class="auth-primary-btn" type="submit">Send Verification Email</button>
+            </form>
+            <div class="auth-switch"><a href="{{ url_for('login') }}">← Back to login</a></div>
+        </div>
+    </section>
+</div>
+{% endblock %}

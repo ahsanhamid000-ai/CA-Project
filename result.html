@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Document Processed - CA Commercial Support Assistant{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background: transparent;
+    }
+
+    main.container {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .result-page {
+        width: 100%;
+        max-width: 1180px;
+        margin: 28px auto 40px;
+        padding: 0 24px;
+    }
+
+    .result-card {
+        background: #ffffff;
+        border: 1px solid #a9bfd9;
+        border-radius: 22px;
+        box-shadow: 0 16px 38px rgba(22, 55, 96, 0.11);
+        padding: 34px 28px 28px;
+    }
+
+    .result-title {
+        margin: 0 0 10px;
+        font-size: 36px;
+        font-weight: 800;
+        color: #1f2a44;
+        line-height: 1.12;
+    }
+
+    .result-subtitle {
+        margin: 0 0 22px;
+        font-size: 15px;
+        color: #64748b;
+    }
+
+    .doc-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-bottom: 26px;
+    }
+
+    .doc-meta {
+        background: linear-gradient(180deg, #f9fbff 0%, #eef5ff 100%);
+        border: 1px solid #b8cbe2;
+        border-radius: 18px;
+        padding: 18px 18px 16px;
+    }
+
+    .meta-label {
+        font-size: 12px;
+        font-weight: 800;
+        color: #51638f;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 8px;
+    }
+
+    .meta-value {
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+        word-break: break-word;
+    }
+
+    .summary-box {
+        background: linear-gradient(180deg, #fbfdff 0%, #f1f6fc 100%);
+        border: 1px solid #b8cbe2;
+        border-radius: 18px;
+        padding: 22px 20px;
+        margin-bottom: 26px;
+    }
+
+    .section-title {
+        margin: 0 0 14px;
+        font-size: 20px;
+        font-weight: 800;
+        color: #1f2a44;
+    }
+
+    .summary-text {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.8;
+        color: #374151;
+        white-space: pre-line;
+    }
+
+    .action-row {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        border-radius: 14px;
+        padding: 13px 20px;
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+
+    .primary-btn {
+        background: linear-gradient(135deg, #2d4680 0%, #284170 100%);
+        color: #ffffff;
+    }
+
+    .primary-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 20px rgba(40, 65, 112, 0.22);
+    }
+
+    .secondary-btn {
+        background: #e7ebfb;
+        color: #284170;
+    }
+
+    .secondary-btn:hover {
+        background: #dbe4ff;
+        transform: translateY(-1px);
+    }
+
+    @media (max-width: 760px) {
+        .result-title {
+            font-size: 28px;
+        }
+
+        .doc-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .result-card {
+            padding: 24px 18px;
+        }
+    }
+</style>
+
+<div class="result-page">
+    <div class="result-card">
+        <h1 class="result-title">Document Processed</h1>
+        <p class="result-subtitle">Your commercial document has been uploaded and processed successfully.</p>
+
+        <div class="doc-grid">
+            <div class="doc-meta">
+                <div class="meta-label">File Name</div>
+                <div class="meta-value">{{ document.file_name }}</div>
+            </div>
+
+            <div class="doc-meta">
+                <div class="meta-label">Type</div>
+                <div class="meta-value">
+                    {{ document.file_name.split('.')[-1].upper() if document.file_name and '.' in document.file_name else 'Document' }}
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-box">
+            <h2 class="section-title">Executive Summary</h2>
+            <p class="summary-text">{{ structured_summary }}</p>
+        </div>
+
+        <div class="action-row">
+            <a href="{{ url_for('chat', document_id=document.id) }}" class="primary-btn">Use Chatbot</a>
+            <a href="{{ url_for('report', document_id=document.id) }}" class="secondary-btn">View Report</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

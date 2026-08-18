@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Login | CA Commercial Support Assistant{% endblock %}
+{% block content %}
+<div class="auth-page">
+    <section class="auth-panel">
+        <div class="auth-brand-block">
+            <span class="auth-kicker">CA Commercial Support Assistant</span>
+            <h1>Secure client access</h1>
+            <p>Sign in to analyse reports, manage uploaded documents, and use the grounded Gemini assistant.</p>
+            <div class="auth-trust-list">
+                <span>✓ Secure account access</span>
+                <span>✓ Private document workspace</span>
+                <span>✓ Grounded report analysis</span>
+            </div>
+        </div>
+        <div class="auth-form-card">
+            <div class="auth-form-heading"><span>Client Login</span><h2>Welcome back</h2><p>Sign in to access your document dashboard.</p></div>
+
+<form method="post" class="auth-form">
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" autocomplete="email" required placeholder="name@company.com" value="{{ request.form.get('email', request.args.get('email', '')) }}">
+    <label for="password">Password</label>
+    <div class="password-field">
+        <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+        <button class="password-toggle" type="button" data-password-toggle aria-label="Show password" aria-pressed="false" title="Show password">
+            <svg class="password-eye password-eye-show" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2.4 12s3.5-6 9.6-6 9.6 6 9.6 6-3.5 6-9.6 6-9.6-6-9.6-6Z"></path>
+                <circle cx="12" cy="12" r="2.8"></circle>
+            </svg>
+            <svg class="password-eye password-eye-hide" viewBox="0 0 24 24" aria-hidden="true" hidden>
+                <path d="M3 3l18 18"></path>
+                <path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6.1 0 9.6 6 9.6 6a16 16 0 0 1-3.1 3.7"></path>
+                <path d="M6.1 6.1C3.7 7.8 2.4 12 2.4 12s3.5 6 9.6 6a9.8 9.8 0 0 0 4-.8"></path>
+                <path d="M9.9 9.9A3 3 0 0 0 14.1 14.1"></path>
+            </svg>
+        </button>
+    </div>
+    <button class="auth-primary-btn" type="submit">Login</button>
+</form>
+
+<div class="auth-switch">New client? <a href="{{ url_for('register') }}">Create an account</a></div>
+        </div>
+    </section>
+</div>
+{% endblock %}

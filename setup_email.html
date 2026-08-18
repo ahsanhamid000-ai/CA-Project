@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Setup | CA Commercial Support Assistant{% endblock %}
+{% block content %}
+<div class="setup-page">
+    <section class="setup-panel">
+        <div class="setup-intro">
+            <span class="auth-kicker">One-time application setup</span>
+            <h1>Connect Gmail securely</h1>
+            <p>This connection is used only to send account-verification and password-reset emails from the application.</p>
+
+            <div class="setup-steps">
+                <div><strong>1</strong><span>Turn on <b>2-Step Verification</b> for the Gmail account.</span></div>
+                <div><strong>2</strong><span>Create a <b>Google App Password</b> for this application.</span></div>
+                <div><strong>3</strong><span>Paste the Gmail address and 16-character App Password here.</span></div>
+            </div>
+
+            <div class="setup-note">
+                <b>Important:</b> Do not enter your normal Gmail password. The application stores the App Password only in the local <code>.env</code> file on this computer.
+            </div>
+
+            <div class="setup-help-actions">
+                <a class="setup-help-btn" href="https://myaccount.google.com/signinoptions/two-step-verification" target="_blank" rel="noopener noreferrer">1. Open Google 2-Step Verification</a>
+                <a class="setup-help-btn setup-help-btn-primary" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">2. Create a new App Password</a>
+            </div>
+        </div>
+
+        <div class="setup-form-card">
+            <div class="auth-form-heading">
+                <span>Gmail SMTP</span>
+                <h2>{{ 'Update connection' if gmail_configured else 'Connect email service' }}</h2>
+                <p>The app tests the Gmail login before saving it.</p>
+            </div>
+
+            <form method="post" class="auth-form setup-form" autocomplete="off">
+                <input type="hidden" name="next" value="{{ next_path }}">
+
+                <label for="gmail_username">Gmail address</label>
+                <input id="gmail_username" name="gmail_username" type="email" autocomplete="username" required
+                       placeholder="youraccount@gmail.com"
+                       value="{{ request.form.get('gmail_username', configured_username) }}">
+
+                <label for="gmail_app_password">Gmail App Password</label>
+                <div class="password-field">
+                    <input id="gmail_app_password" name="gmail_app_password" type="password" autocomplete="new-password"
+                           {% if not has_gmail_password %}required{% endif %}
+                           placeholder="{{ 'Leave blank to keep current App Password' if has_gmail_password else 'Paste the 16-character App Password' }}">
+                    <button class="password-toggle" type="button" data-password-toggle aria-label="Show App Password" aria-pressed="false" title="Show App Password">
+                        <svg class="password-eye password-eye-show" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M2.4 12s3.5-6 9.6-6 9.6 6 9.6 6-3.5 6-9.6 6-9.6-6-9.6-6Z"></path>
+                            <circle cx="12" cy="12" r="2.8"></circle>
+                        </svg>
+                        <svg class="password-eye password-eye-hide" viewBox="0 0 24 24" aria-hidden="true" hidden>
+                            <path d="M3 3l18 18"></path>
+                            <path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6.1 0 9.6 6 9.6 6a16 16 0 0 1-3.1 3.7"></path>
+                            <path d="M6.1 6.1C3.7 7.8 2.4 12 2.4 12s3.5 6 9.6 6a9.8 9.8 0 0 0 4-.8"></path>
+                            <path d="M9.9 9.9A3 3 0 0 0 14.1 14.1"></path>
+                        </svg>
+                    </button>
+                </div>
+                <small class="field-help">Spaces and invisible copy/paste separators are removed automatically. Google App Passwords must be 16 characters.</small>
+                <div id="appPasswordLength" class="app-password-check" aria-live="polite">Waiting for App Password</div>
+
+                <label for="mail_from_name">Sender name</label>
+                <input id="mail_from_name" name="mail_from_name" type="text" required
+                       value="{{ request.form.get('mail_from_name', configured_from_name) }}">
+
+                <div class="setup-divider"><span>Optional AI / deployment settings</span></div>
+
+                <label for="gemini_api_key">Gemini API key</label>
+                <div class="password-field">
+                    <input id="gemini_api_key" name="gemini_api_key" type="password" autocomplete="off"
+                           placeholder="{{ 'Leave blank to keep current Gemini key' if has_gemini_key else 'Optional — paste your Gemini API key' }}">
+                    <button class="password-toggle" type="button" data-password-toggle aria-label="Show Gemini API key" aria-pressed="false" title="Show Gemini API key">
+                        <svg class="password-eye password-eye-show" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M2.4 12s3.5-6 9.6-6 9.6 6 9.6 6-3.5 6-9.6 6-9.6-6-9.6-6Z"></path>
+                            <circle cx="12" cy="12" r="2.8"></circle>
+                        </svg>
+                        <svg class="password-eye password-eye-hide" viewBox="0 0 24 24" aria-hidden="true" hidden>
+                            <path d="M3 3l18 18"></path>
+                            <path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6.1 0 9.6 6 9.6 6a16 16 0 0 1-3.1 3.7"></path>
+                            <path d="M6.1 6.1C3.7 7.8 2.4 12 2.4 12s3.5 6 9.6 6a9.8 9.8 0 0 0 4-.8"></path>
+                            <path d="M9.9 9.9A3 3 0 0 0 14.1 14.1"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <label for="gemini_model">Gemini model</label>
+                <input id="gemini_model" name="gemini_model" type="text"
+                       value="{{ request.form.get('gemini_model', configured_gemini_model) }}">
+
+                <label for="public_base_url">Public Base URL</label>
+                <input id="public_base_url" name="public_base_url" type="url"
+                       placeholder="Leave blank for local use"
+                       value="{{ request.form.get('public_base_url', configured_public_base_url) }}">
+                <small class="field-help">For this computer only, leave it blank. If you later deploy the app online, enter its HTTPS address here so email links open the deployed site.</small>
+
+                <button class="setup-save-btn" type="submit">Test Gmail &amp; Save Settings</button>
+            </form>
+
+            <div class="setup-status-row">
+                <span class="status-dot {{ 'ready' if gmail_configured else 'pending' }}"></span>
+                <span>{{ 'Gmail is configured' if gmail_configured else 'Gmail setup is required before client registration' }}</span>
+            </div>
+
+            <div class="auth-switch">
+                <a href="{{ url_for('login') }}">Back to Login</a>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

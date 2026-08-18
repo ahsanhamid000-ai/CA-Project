@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Check Your Email | CA Commercial Support Assistant{% endblock %}
+{% block content %}
+<div class="auth-page">
+    <section class="auth-status-card">
+        <div class="auth-status-icon">✓</div>
+        <span class="auth-kicker status-kicker">Verification email sent</span>
+        <h1>Check your inbox</h1>
+        <p>We sent an account verification link{% if email %} to <strong>{{ email }}</strong>{% endif %}. Click the link in the email to activate your account before logging in.</p>
+        <div class="auth-status-actions">
+            <a class="button" href="{{ url_for('login') }}">Go to Login</a>
+            <a class="button secondary" href="{{ url_for('resend_verification', email=email) }}">Resend Email</a>
+        </div>
+        <p class="auth-status-help">The verification link expires in 24 hours. Check your spam/junk folder if it does not arrive.</p>
+    </section>
+</div>
+{% endblock %}

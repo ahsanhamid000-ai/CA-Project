@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}RBAC Admin | CA Commercial Support Assistant{% endblock %}
+{% block content %}
+<section class="dashboard-hero">
+  <div>
+    <span class="eyebrow">Administrator Console</span>
+    <h1>Role-Based Access Control</h1>
+    <p>Manage user roles and review database-backed system analytics from one administrative console.</p>
+  </div>
+  <div class="dashboard-account"><span>Current role</span><strong>{{ g.user['role_display_name'] }}</strong></div>
+</section>
+
+<section class="rbac-stats-grid">
+  <div class="rbac-stat"><span>Users</span><strong>{{ stats.users }}</strong></div>
+  <div class="rbac-stat"><span>Documents</span><strong>{{ stats.documents }}</strong></div>
+  <div class="rbac-stat"><span>Chats</span><strong>{{ stats.chats }}</strong></div>
+  <div class="rbac-stat"><span>Stored Reports</span><strong>{{ stats.reports }}</strong></div>
+  <div class="rbac-stat"><span>Audit Events</span><strong>{{ stats.audit_events }}</strong></div>
+  <div class="rbac-stat"><span>Login Records</span><strong>{{ stats.login_attempts }}</strong></div>
+  <div class="rbac-stat"><span>Database Sessions</span><strong>{{ stats.db_sessions }}</strong></div>
+  <div class="rbac-stat"><span>File Data in DB</span><strong>{{ '%.1f'|format((stats.stored_file_bytes or 0) / 1024) }} KB</strong></div>
+</section>
+
+<section class="card analytics-card">
+  <div class="section-heading-row">
+    <div><span class="eyebrow">Matplotlib Analytics</span><h2>Database Visualizations</h2></div>
+    <p class="analytics-note">Charts are generated live from SQLite records whenever this page opens.</p>
+  </div>
+  <div class="analytics-grid">
+    <figure class="analytics-figure">
+      <img src="{{ analytics_charts.roles }}" alt="Bar chart showing users grouped by assigned role">
+      <figcaption>User distribution across Administrator, Analyst and Client roles.</figcaption>
+    </figure>
+    <figure class="analytics-figure">
+      <img src="{{ analytics_charts.document_sizes }}" alt="Box plot showing uploaded document size distribution">
+      <figcaption>Box plot of uploaded document sizes, generated from stored database metadata.</figcaption>
+    </figure>
+    <figure class="analytics-figure">
+      <img src="{{ analytics_charts.chat_providers }}" alt="Horizontal bar chart showing chatbot answers by provider">
+      <figcaption>Provider usage with Gemini shown in purple and each response source visually distinguished.</figcaption>
+    </figure>
+    <figure class="analytics-figure">
+      <img src="{{ analytics_charts.auth_attempts }}" alt="Bar chart showing successful and failed login attempts">
+      <figcaption>Authentication records stored in SQLite, split into successful and failed login attempts.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="card">
+  <div class="section-heading-row"><div><span class="eyebrow">User Administration</span><h2>Users and Roles</h2></div></div>
+  <div class="rbac-table-wrap">
+    <table class="rbac-table">
+      <thead><tr><th>User</th><th>Email</th><th>Current Role</th><th>Documents</th><th>Change Role</th></tr></thead>
+      <tbody>
+      {% for user in users %}
+        <tr>
+          <td><strong>{{ user.full_name }}</strong>{% if user.id == g.user.id %}<span class="you-chip">You</span>{% endif %}</td>
+          <td>{{ user.email }}</td>
+          <td><span class="role-chip role-{{ user.role_name }}">{{ user.role_display_name }}</span></td>
+          <td>{{ user.document_count }}</td>
+          <td>
+            {% if user.id == g.user.id %}
+              <span class="muted">Locked for safety</span>
+            {% else %}
+              <form method="post" action="{{ url_for('admin_change_role', user_id=user.id) }}" class="role-form">
+                <select name="role" aria-label="Role for {{ user.full_name }}">
+                  {% for role in roles %}<option value="{{ role.name }}" {% if role.name == user.role_name %}selected{% endif %}>{{ role.display_name }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="nav-btn">Save</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="section-heading-row"><div><span class="eyebrow">Permission Matrix</span><h2>What each role can do</h2></div></div>
+  <div class="permission-grid">
+    {% for role in roles %}
+      <article class="permission-card">
+        <h3>{{ role.display_name }}</h3><p>{{ role.description }}</p>
+        <ul>{% for perm in permission_matrix.get(role.name, []) %}<li><code>{{ perm.code }}</code></li>{% endfor %}</ul>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="section-heading-row"><div><span class="eyebrow">Audit Trail</span><h2>System Audit Log</h2></div></div>
+  <div class="rbac-table-wrap">
+    <table class="rbac-table audit-table">
+      <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
+      <tbody>
+      {% for row in audit_rows %}
+        <tr><td>{{ row.created_at }}</td><td>{{ row.email or 'System' }}</td><td><code>{{ row.action }}</code></td><td>{{ row.entity_type or '-' }}{% if row.entity_id %} #{{ row.entity_id }}{% endif %}</td><td class="audit-details">{{ row.details or '{}' }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
